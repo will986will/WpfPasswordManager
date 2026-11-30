@@ -29,6 +29,13 @@ namespace WpfPasswordManager.Services
             await connection.OpenAsync();
 
             var sql = """
+            CREATE TABLE IF NOT EXISTS MasterPassword (
+                Id INTEGER PRIMARY KEY CHECK (Id = 1),
+                EncryptedPassword BLOB NOT NULL,
+                Nonce BLOB NOT NULL,
+                AuthTag BLOB NOT NULL
+            );
+
             CREATE TABLE IF NOT EXISTS VaultMetadata (
                 Id INTEGER PRIMARY KEY CHECK (Id = 1),
                 SchemaVersion INTEGER NOT NULL,
@@ -42,6 +49,7 @@ namespace WpfPasswordManager.Services
 
             CREATE TABLE IF NOT EXISTS Credentials (
                 CredentialId INTEGER PRIMARY KEY,
+                Website TEXT NOT NULL,
                 EncryptedData BLOB NOT NULL,
                 Nonce BLOB NOT NULL,
                 AuthTag BLOB NOT NULL,
