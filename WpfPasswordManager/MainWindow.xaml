@@ -15,7 +15,7 @@
         <TextBlock Text="Password Manager Login" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="30"/>
         <StackPanel HorizontalAlignment="Center" Grid.Row="1">
             <userControls:ToggleablePasswordBox x:Name="passwordBox" Height="40" Width="250" Margin="0,10,0,0"/>
-            <Button Name="loginBtn" Height="40" Width="250" Margin="0,10,0,0" Content="Login ->" Command="{Binding loginCommand}"/>
+            <Button Name="loginBtn" Height="40" Width="250" Margin="0,10,0,0" Content="Login ->" Click="loginBtn_Click"/>
         </StackPanel>
         
     </Grid>
