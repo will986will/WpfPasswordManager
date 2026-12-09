@@ -23,28 +23,7 @@ namespace WpfPasswordManager
         }
         async void loginBtn_Click(object sender, RoutedEventArgs e)
         {
-            var database = ((App)Application.Current).Database;
-
-            await database.InitialiseAsync();
-
             
-
-            var password = new MasterPassword
-            {
-                Id = 1,
-                Password = passwordBox.passwordRevealed.Text
-            };
-
-            // Generate a random salt
-            byte[] salt = RandomNumberGenerator.GetBytes(16);
-
-            // Derive the encryption key
-            byte[] key = EncryptionService.DeriveKey(
-                password.Password,
-                salt);
-
-            var repository = new VaultFunctions(database, key);
-            long id = await repository.SetMasterPasswordAsync(password);
         }
     }
 

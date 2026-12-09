@@ -32,18 +32,28 @@ namespace WpfPasswordManager
                     {
                         Application.Current.Shutdown();
                     }
+                    Database = new DatabaseService(dbPath);
+
+                    // Create the database tables if they don't exist.
+                    await Database.InitialiseAsync();
+                    var createMasterPasswordWindow = new View.UserControls.CreateMasterPasswordBox();
+                    if (createMasterPasswordWindow.ShowDialog() == true)
+                    {
+                        
+                    }
                 }
+                else
+                {
+                    Database = new DatabaseService(dbPath);
 
+                    // Create the database tables if they don't exist.
+                    await Database.InitialiseAsync();
 
-                Database = new DatabaseService(dbPath);
-
-                // Create the database tables if they don't exist.
-                await Database.InitialiseAsync();
-
-                // Open the main window once initialisation succeeds.
-                var mainWindow = new MainWindow();
-                MainWindow = mainWindow;
-                mainWindow.Show();
+                    // Open the main window once initialisation succeeds.
+                    var mainWindow = new MainWindow();
+                    MainWindow = mainWindow;
+                    mainWindow.Show();
+                } 
             }
             catch (Exception ex)
             {
@@ -54,7 +64,7 @@ namespace WpfPasswordManager
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
 
-                Shutdown();
+                Application.Current.Shutdown();
             }
         }
     }
