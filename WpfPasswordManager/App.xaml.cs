@@ -14,6 +14,7 @@ namespace WpfPasswordManager
     public partial class App : Application
     {
         public DatabaseService Database { get; private set; } = null!;
+        public VaultService Vault { get; private set; } = null!;
 
         protected override async void OnStartup(StartupEventArgs e)
         {
@@ -39,7 +40,9 @@ namespace WpfPasswordManager
                     var createMasterPasswordWindow = new View.UserControls.CreateMasterPasswordBox();
                     if (createMasterPasswordWindow.ShowDialog() == true)
                     {
-                        
+                        var mainWindow = new MainWindow();
+                        MainWindow = mainWindow;
+                        mainWindow.Show();
                     }
                 }
                 else
@@ -48,6 +51,8 @@ namespace WpfPasswordManager
 
                     // Create the database tables if they don't exist.
                     await Database.InitialiseAsync();
+                    // Create the vault service
+                    Vault = new VaultService(Database);
 
                     // Open the main window once initialisation succeeds.
                     var mainWindow = new MainWindow();

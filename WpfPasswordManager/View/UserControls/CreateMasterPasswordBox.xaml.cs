@@ -78,8 +78,8 @@ namespace WpfPasswordManager.View.UserControls
                 password.Password,
                 salt);
 
-            var repository = new VaultFunctions(database, key);
-            long id = await repository.SetMasterPasswordAsync(password);
+            var vault = ((App)Application.Current).Vault;
+            await vault.CreateVault(password.Password);
             this.DialogResult = true;
         }
     }
