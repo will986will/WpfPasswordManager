@@ -2,6 +2,9 @@
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Input;
 using WpfPasswordManager.Model;
 
 namespace WpfPasswordManager.Services
@@ -71,6 +74,11 @@ namespace WpfPasswordManager.Services
                         throw new InvalidOperationException(
                             "A vault has already been created.");
                 }
+                byte[] json = JsonSerializer.SerializeToUtf8Bytes(masterPassword);
+
+                var encrypted = EncryptionService.Encrypt(json, vaultKey);
+
+                CryptographicOperations.ZeroMemory(json);
 
                 await using var command = connection.CreateCommand();
 
@@ -161,16 +169,13 @@ namespace WpfPasswordManager.Services
                 Tag = (byte[])reader["VerificationTag"]
             };
 
-            byte[] passwordKey = EncryptionService.DeriveKey(
-                masterPassword,
-                salt,
-                iterations);
+            byte[] passwordKey = EncryptionService.DeriveKey(masterPassword, salt, iterations);
 
             try
             {
+
                 // A wrong password causes AES-GCM authentication to fail.
-                byte[] decryptedKey =
-                    EncryptionService.Decrypt(encryptedKey, passwordKey);
+                byte[] decryptedKey = EncryptionService.Decrypt(encryptedKey, passwordKey);
 
                 if (decryptedKey.Length != KeySize)
                 {

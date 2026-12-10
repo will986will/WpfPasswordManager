@@ -12,10 +12,7 @@ namespace WpfPasswordManager.Services
         private const int NonceSize = 12;
         private const int TagSize = 16;
 
-        public static byte[] DeriveKey(
-            string masterPassword,
-            byte[] salt,
-            int iterations = 600_000)
+        public static byte[] DeriveKey(string masterPassword, byte[] salt, int iterations = 600_000)
         {
             return Rfc2898DeriveBytes.Pbkdf2(
                 masterPassword,

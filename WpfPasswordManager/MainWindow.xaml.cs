@@ -23,10 +23,39 @@ namespace WpfPasswordManager
         }
         async void loginBtn_Click(object sender, RoutedEventArgs e)
         {
-            if(passwordBox.passwordRevealed.Text == "")
+            if (passwordBox.passwordRevealed.Text == "")
             {
                 invalidPasswordText.Text = "Please enter a password.";
                 invalidPasswordText.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                string password = passwordBox.passwordRevealed.Text;
+
+                try
+                {
+                    var vault = ((App)Application.Current).Vault;
+
+                    bool unlocked = await vault.UnlockVault(password);
+
+                    if (unlocked)
+                    {
+                        MessageBox.Show("Vault unlocked!");
+
+                        // Open the overview window and close the login window.
+
+                        Close();
+                    }
+                    else
+                    {
+                        invalidPasswordText.Text = "Invalid password.";
+                        invalidPasswordText.Visibility = Visibility.Visible;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Unlock Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
         }
     }

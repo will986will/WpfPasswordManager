@@ -37,7 +37,9 @@ namespace WpfPasswordManager
 
                     // Create the database tables if they don't exist.
                     await Database.InitialiseAsync();
+                    Vault = new VaultService(Database);
                     var createMasterPasswordWindow = new View.UserControls.CreateMasterPasswordBox();
+
                     if (createMasterPasswordWindow.ShowDialog() == true)
                     {
                         var mainWindow = new MainWindow();

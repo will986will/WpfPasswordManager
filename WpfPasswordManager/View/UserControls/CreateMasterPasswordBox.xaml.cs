@@ -70,14 +70,6 @@ namespace WpfPasswordManager.View.UserControls
                 Password = passwordBox.passwordRevealed.Text
             };
 
-            // Generate a random salt
-            byte[] salt = RandomNumberGenerator.GetBytes(16);
-
-            // Derive the encryption key
-            byte[] key = EncryptionService.DeriveKey(
-                password.Password,
-                salt);
-
             var vault = ((App)Application.Current).Vault;
             await vault.CreateVault(password.Password);
             this.DialogResult = true;
