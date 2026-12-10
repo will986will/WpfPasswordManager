@@ -64,14 +64,11 @@ namespace WpfPasswordManager.Data
             }
         }
 
-        public async Task<long> SetMasterPasswordAsync(
-            MasterPassword masterPassword)
+        public async Task<long> SetMasterPasswordAsync(MasterPassword masterPassword)
         {
-            byte[] json = JsonSerializer.SerializeToUtf8Bytes(
-                masterPassword);
+            byte[] json = JsonSerializer.SerializeToUtf8Bytes(masterPassword);
 
-            var encrypted = EncryptionService.Encrypt(
-                json, _key);
+            var encrypted = EncryptionService.Encrypt(json, _key);
 
             CryptographicOperations.ZeroMemory(json);
 
@@ -103,6 +100,9 @@ namespace WpfPasswordManager.Data
                 "$tag", encrypted.Tag);
 
             long id = (long)await command.ExecuteScalarAsync()!;
+
+            var repository = new VaultService(_database);
+            await repository.CreateVault(masterPassword.Password);
 
             return id;
         }

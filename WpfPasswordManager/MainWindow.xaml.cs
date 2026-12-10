@@ -23,7 +23,11 @@ namespace WpfPasswordManager
         }
         async void loginBtn_Click(object sender, RoutedEventArgs e)
         {
-            
+            if(passwordBox.passwordRevealed.Text == "")
+            {
+                invalidPasswordText.Text = "Please enter a password.";
+                invalidPasswordText.Visibility = Visibility.Visible;
+            }
         }
     }
 
