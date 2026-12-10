@@ -19,32 +19,78 @@ namespace WpfPasswordManager.View.UserControls
     public partial class ToggleablePasswordBox : UserControl
     {
         bool passHidden = true;
+        private bool _suspendChangeHandlers;
         public ToggleablePasswordBox()
         {
             InitializeComponent();
         }
 
-        private void btnToggle_Click(object sender, RoutedEventArgs e)
+        public static readonly DependencyProperty PasswordProperty =
+            DependencyProperty.Register(
+                nameof(Password),
+                typeof(string),
+                typeof(ToggleablePasswordBox),
+                new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnPasswordPropertyChanged));
+
+        public string Password
         {
-            if(passHidden)
+            get => (string)GetValue(PasswordProperty);
+            set => SetValue(PasswordProperty, value);
+        }
+
+        private static void OnPasswordPropertyChanged(DependencyObject obj, DependencyPropertyChangedEventArgs e)
+        {
+            var control = (ToggleablePasswordBox)obj;
+
+            if (control._suspendChangeHandlers)
             {
-                passwordRevealed.Text = passwordHidden.Password;
-                passwordRevealed.Visibility = Visibility.Visible;
-                passwordHidden.Visibility = Visibility.Hidden;
-                btnShow.Content = "o";
+                return;
             }
-            else
+
+            control._suspendChangeHandlers = true;
+
+            try
             {
-                passwordHidden.Password = passwordRevealed.Text;
-                passwordRevealed.Visibility = Visibility.Hidden;
-                passwordHidden.Visibility = Visibility.Visible;
-                btnShow.Content = "●";
+                string password = e.NewValue as string ?? string.Empty;
+
+                if (control.passwordRevealed.Text != password)
+                {
+                    control.passwordRevealed.Text = password;
+                }
+
+                if (control.passwordHidden.Password != password)
+                {
+                    control.passwordHidden.Password = password;
+                }
             }
-            passHidden = !passHidden;
+            finally
+            {
+                control._suspendChangeHandlers = false;
+            }
         }
 
         private void passwordHidden_PasswordChanged(object sender, RoutedEventArgs e)
         {
+            if (_suspendChangeHandlers)
+                return;
+
+            _suspendChangeHandlers = true;
+
+            try
+            {
+                string password = passwordHidden.Password;
+
+                SetCurrentValue(PasswordProperty, password);
+
+                if (passwordRevealed.Text != password)
+                {
+                    passwordRevealed.Text = password;
+                }
+            }
+            finally
+            {
+                _suspendChangeHandlers = false;
+            }
             if (string.IsNullOrEmpty(passwordHidden.Password))
             {
                 tbPlaceholder.Visibility = Visibility.Visible;
@@ -57,6 +103,26 @@ namespace WpfPasswordManager.View.UserControls
 
         private void passwordRevealed_PasswordChanged(object sender, TextChangedEventArgs e)
         {
+            if (_suspendChangeHandlers)
+                return;
+
+            _suspendChangeHandlers = true;
+
+            try
+            {
+                string password = passwordRevealed.Text;
+
+                SetCurrentValue(PasswordProperty, password);
+
+                if (passwordHidden.Password != password)
+                {
+                    passwordHidden.Password = password;
+                }
+            }
+            finally
+            {
+                _suspendChangeHandlers = false;
+            }
             if (string.IsNullOrEmpty(passwordRevealed.Text))
             {
                 tbPlaceholder.Visibility = Visibility.Visible;
@@ -66,5 +132,24 @@ namespace WpfPasswordManager.View.UserControls
                 tbPlaceholder.Visibility = Visibility.Hidden;
             }
         }
+
+        private void btnToggle_Click(object sender, RoutedEventArgs e)
+        {
+            if (passHidden)
+            {
+                passwordRevealed.Visibility = Visibility.Visible;
+                passwordHidden.Visibility = Visibility.Hidden;
+                btnShow.Content = "o";
+            }
+            else
+            {
+                passwordRevealed.Visibility = Visibility.Hidden;
+                passwordHidden.Visibility = Visibility.Visible;
+                btnShow.Content = "●";
+            }
+            passHidden = !passHidden;
+        }
+
+
     }
 }
