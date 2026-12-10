@@ -64,14 +64,10 @@ namespace WpfPasswordManager.View.UserControls
 
             //await database.InitialiseAsync();
 
-            var password = new MasterPassword
-            {
-                Id = 1,
-                Password = passwordBox.passwordRevealed.Text
-            };
+            string password = passwordBox.passwordRevealed.Text;
 
             var vault = ((App)Application.Current).Vault;
-            await vault.CreateVault(password.Password);
+            await vault.CreateVault(password);
             this.DialogResult = true;
         }
     }

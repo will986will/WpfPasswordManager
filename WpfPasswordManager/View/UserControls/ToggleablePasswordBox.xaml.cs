@@ -72,7 +72,9 @@ namespace WpfPasswordManager.View.UserControls
         private void passwordHidden_PasswordChanged(object sender, RoutedEventArgs e)
         {
             if (_suspendChangeHandlers)
+            {
                 return;
+            }
 
             _suspendChangeHandlers = true;
 
@@ -104,7 +106,9 @@ namespace WpfPasswordManager.View.UserControls
         private void passwordRevealed_PasswordChanged(object sender, TextChangedEventArgs e)
         {
             if (_suspendChangeHandlers)
+            {
                 return;
+            }
 
             _suspendChangeHandlers = true;
 

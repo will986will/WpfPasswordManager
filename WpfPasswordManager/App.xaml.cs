@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Shapes;
 using WpfPasswordManager.Services;
+using WpfPasswordManager.View.UserControls;
 
 namespace WpfPasswordManager
 {
@@ -25,6 +26,7 @@ namespace WpfPasswordManager
                 string workingDirectory = Environment.CurrentDirectory;
                 string projectDirectory = Directory.GetParent(workingDirectory).Parent.FullName;
                 string dbPath = System.IO.Path.Combine(projectDirectory + "\\DB\\vault.db");
+                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(dbPath)!);
 
                 if (!File.Exists(dbPath))
                 {
@@ -32,19 +34,21 @@ namespace WpfPasswordManager
                     if (result == MessageBoxResult.No)
                     {
                         Application.Current.Shutdown();
+                        return;
                     }
                     Database = new DatabaseService(dbPath);
 
                     // Create the database tables if they don't exist.
                     await Database.InitialiseAsync();
                     Vault = new VaultService(Database);
-                    var createMasterPasswordWindow = new View.UserControls.CreateMasterPasswordBox();
+                    CreateMasterPasswordBox createMasterPasswordWindow = new();
 
-                    if (createMasterPasswordWindow.ShowDialog() == true)
+                    bool? dialogueResult = createMasterPasswordWindow.ShowDialog();
+
+                    if (dialogueResult != true)
                     {
-                        var mainWindow = new MainWindow();
-                        MainWindow = mainWindow;
-                        mainWindow.Show();
+                        Application.Current.Shutdown();
+                        return;
                     }
                 }
                 else
@@ -56,11 +60,12 @@ namespace WpfPasswordManager
                     // Create the vault service
                     Vault = new VaultService(Database);
 
-                    // Open the main window once initialisation succeeds.
-                    var mainWindow = new MainWindow();
-                    MainWindow = mainWindow;
-                    mainWindow.Show();
-                } 
+                }
+                // Open the main window once initialisation succeeds.
+                var mainWindow = new MainWindow();
+                MainWindow = mainWindow;
+                mainWindow.Show();
+                ShutdownMode = ShutdownMode.OnMainWindowClose;
             }
             catch (Exception ex)
             {
