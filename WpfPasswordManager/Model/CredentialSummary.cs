@@ -9,7 +9,9 @@ namespace WpfPasswordManager.Model
     {
         public long CredentialId { get; set; }
 
-        public string Password { get; set; } = "";
+        public string Title { get; set; } = "";
+
+        public string Website { get; set; } = "";
 
     }
 }

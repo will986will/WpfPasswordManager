@@ -42,6 +42,7 @@ namespace WpfPasswordManager.Services
 
             CREATE TABLE IF NOT EXISTS Credentials (
                 CredentialId INTEGER PRIMARY KEY,
+                Title TEXT NOT NULL,
                 Website TEXT NOT NULL,
                 EncryptedData BLOB NOT NULL,
                 Nonce BLOB NOT NULL,
