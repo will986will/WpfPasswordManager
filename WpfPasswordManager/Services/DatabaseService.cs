@@ -29,7 +29,6 @@ namespace WpfPasswordManager.Services
             await connection.OpenAsync();
 
             var sql = """
-
             CREATE TABLE IF NOT EXISTS VaultMetadata (
                 Id INTEGER PRIMARY KEY CHECK (Id = 1),
                 SchemaVersion INTEGER NOT NULL,

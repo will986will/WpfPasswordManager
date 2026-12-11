@@ -59,6 +59,23 @@ namespace WpfPasswordManager
                     await Database.InitialiseAsync();
                     // Create the vault service
                     Vault = new VaultService(Database);
+                    bool vaultExists = await Vault.CheckForVault();
+                    if(!vaultExists)
+                    {
+                        MessageBoxResult result = MessageBox.Show("Vault not found, would you like to create one?", "Vault not found!", MessageBoxButton.YesNo, MessageBoxImage.Exclamation);
+                        if (result == MessageBoxResult.No)
+                        {
+                            Application.Current.Shutdown();
+                            return;
+                        }
+                        CreateMasterPasswordBox createMasterPasswordWindow = new();
+                        bool? dialogueResult = createMasterPasswordWindow.ShowDialog();
+                        if (dialogueResult != true)
+                        {
+                            Application.Current.Shutdown();
+                            return;
+                        }
+                    }
 
                 }
                 // Open the main window once initialisation succeeds.

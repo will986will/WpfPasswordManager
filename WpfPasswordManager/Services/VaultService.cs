@@ -38,6 +38,31 @@ namespace WpfPasswordManager.Services
 
             return _vaultKey;
         }
+        public async Task<bool> CheckForVault()
+        {
+            await using var connection =
+                _database.CreateConnection();
+
+            await connection.OpenAsync();
+
+            await using var command = connection.CreateCommand();
+
+            command.CommandText = """
+                SELECT
+                    SchemaVersion
+                FROM VaultMetadata
+                WHERE Id = 1;
+                """;
+
+            await using var reader = await command.ExecuteReaderAsync();
+
+            if (!await reader.ReadAsync())
+            {
+                return false;
+            }
+
+            return true;
+        }
         public async Task CreateVault(string masterPassword)
         {
             if (IsUnlocked)
